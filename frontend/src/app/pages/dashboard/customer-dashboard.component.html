@@ -1,0 +1,220 @@
+<div class="pb-dashboard" *ngIf="!loading; else loadingTpl">
+  <div class="hero">
+    <div>
+      <h1>Your Insurance Hub</h1>
+      <p>Manage policies, claims and payments in one place.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="label">Active Policies</div><div class="value">{{ policies.length }}</div></div>
+      <div class="stat"><div class="label">Claims</div><div class="value">{{ claims.length }}</div></div>
+      <div class="stat"><div class="label">Payments</div><div class="value">{{ payments.length }}</div></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="card profile">
+        <h3>Quick Actions</h3>
+        <ul>
+          <li><a routerLink="/">Buy New Policy</a></li>
+          <li><a (click)="$event.preventDefault(); scrollTo('claimForm')">Submit a Claim</a></li>
+          <li><a (click)="$event.preventDefault(); scrollTo('paymentForm')">Make a Payment</a></li>
+        </ul>
+      </div>
+
+      <div class="card tips">
+        <h3>Tips</h3>
+        <p>Keep nominee details up to date and pay premium on time.</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="card policies">
+        <div class="section-header">
+          <h2>My Policies</h2>
+          <a routerLink="/">Explore Policies</a>
+        </div>
+        <div class="policy-grid">
+          <div class="policy-card" *ngFor="let p of policies">
+            <h4>{{ p.policyProduct?.title || p.policyProductId?.title || 'Policy' }}</h4>
+            <div class="rows">
+              <div><span>Status</span><strong class="badge" [class.badge-green]="p.status==='ACTIVE'" [class.badge-red]="p.status==='CANCELLED'">{{ p.status }}</strong></div>
+              <div><span>Start</span><strong>{{ p.startDate | date }}</strong></div>
+              <div><span>End</span><strong>{{ p.endDate | date }}</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="two-col">
+        <section class="card form-card" id="claimForm">
+          <div class="section-header">
+            <h2>Submit Claim</h2>
+            <div class="section-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <form [formGroup]="claimForm" (ngSubmit)="submitClaim()" class="customer-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="claimPolicy">Policy</label>
+                <select id="claimPolicy" formControlName="policyId">
+                  <option value="">Select a policy</option>
+                  <option *ngFor="let p of policies" [value]="p._id">{{ p.policyProduct?.title || p._id }}</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="incidentDate">Incident Date</label>
+                <input id="incidentDate" type="date" formControlName="incidentDate" />
+              </div>
+              <div class="form-group full-width">
+                <label for="claimDescription">Description</label>
+                <textarea id="claimDescription" formControlName="description" placeholder="Describe the incident and damages" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="claimAmount">Claim Amount</label>
+                <input id="claimAmount" type="number" formControlName="amount" placeholder="0.00" min="0" step="0.01" />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" [disabled]="claimForm.invalid">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" fill="currentColor"/>
+              </svg>
+              Submit Claim
+            </button>
+          </form>
+        </section>
+
+        <section class="card form-card" id="paymentForm">
+          <div class="section-header">
+            <h2>Make Payment</h2>
+            <div class="section-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <form [formGroup]="paymentForm" (ngSubmit)="addPayment()" class="customer-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="paymentPolicy">Policy</label>
+                <select id="paymentPolicy" formControlName="policyId">
+                  <option value="">Select a policy</option>
+                  <option *ngFor="let p of policies" [value]="p._id">{{ p.policyProduct?.title || p._id }}</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="paymentAmount">Amount</label>
+                <input id="paymentAmount" type="number" formControlName="amount" placeholder="0.00" min="0" step="0.01" />
+              </div>
+              <div class="form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" formControlName="method">
+                  <option value="SIMULATED">Simulated</option>
+                  <option value="OFFLINE">Offline</option>
+                  <option value="CARD">Card</option>
+                  <option value="NETBANKING">Netbanking</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="paymentReference">Reference</label>
+                <input id="paymentReference" type="text" formControlName="reference" placeholder="Payment reference" />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" [disabled]="paymentForm.invalid">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="currentColor"/>
+              </svg>
+              Pay Now
+            </button>
+          </form>
+        </section>
+      </div>
+
+        <section class="card tables">
+          <div class="section-header">
+            <h2>Recent Payments</h2>
+            <span class="payment-count">{{ payments.length }} payments</span>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Policy</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let pay of payments" class="payment-row">
+                  <td class="policy-info">
+                    <div class="policy-name" *ngIf="pay.userPolicyId?.policyProductId">
+                      {{ pay.userPolicyId.policyProductId.title }}
+                    </div>
+                    <div class="policy-code" *ngIf="pay.userPolicyId?.policyProductId">
+                      {{ pay.userPolicyId.policyProductId.code }}
+                    </div>
+                    <div class="policy-fallback" *ngIf="!pay.userPolicyId?.policyProductId">
+                      Policy ID: {{ pay.userPolicyId || 'N/A' }}
+                    </div>
+                  </td>
+                  <td class="amount">
+                    <span class="amount-value">{{ pay.amount | currency }}</span>
+                  </td>
+                  <td class="method">
+                    <span class="method-badge" [ngClass]="'method-' + pay.method.toLowerCase()">
+                      {{ pay.method }}
+                    </span>
+                  </td>
+                  <td class="status">
+                    <span class="status-badge success">Completed</span>
+                  </td>
+                  <td class="date">
+                    <span class="date-value">{{ pay.createdAt | date:'MMM dd, yyyy' }}</span>
+                    <span class="time-value">{{ pay.createdAt | date:'h:mm a' }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="no-payments" *ngIf="payments.length === 0">
+              <div class="no-payments-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="#9ca3af"/>
+                </svg>
+              </div>
+              <h3>No payments yet</h3>
+              <p>Your payment history will appear here once you make your first payment.</p>
+            </div>
+          </div>
+        </section>
+
+      <section class="card tables">
+        <div class="section-header"><h2>My Claims</h2></div>
+        <table class="table">
+          <thead><tr><th>Policy</th><th>Status</th><th>Amount</th><th>Incident</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let c of claims">
+              <td>{{ c.userPolicyId }}</td>
+              <td><span class="badge" [class.badge-green]="c.status==='APPROVED'" [class.badge-red]="c.status==='REJECTED'">{{ c.status }}</span></td>
+              <td>{{ c.amountClaimed | currency }}</td>
+              <td>{{ c.incidentDate | date }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <p class="msg" *ngIf="message">{{ message }}</p>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="container">Loading...</div>
+</ng-template>
+
+
+

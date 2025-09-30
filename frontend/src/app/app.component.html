@@ -1,0 +1,25 @@
+
+
+<div class="app-container">
+  <nav class="nav">
+    <a routerLink="/" routerLinkActive="active">Home</a>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/agent" routerLinkActive="active">Agent</a>
+    <a routerLink="/admin" routerLinkActive="active">Admin</a>
+    <span class="spacer"></span>
+    <ng-container *ngIf="(user$ | async) as user; else guest">
+      <span>Hi, {{ user?.name }}</span>
+      <button class="link" (click)="logout()">Logout</button>
+    </ng-container>
+    <ng-template #guest>
+      <a routerLink="/login">Login</a>
+      <a routerLink="/register">Register</a>
+    </ng-template>
+  </nav>
+  
+  <main class="main-content">
+    <router-outlet />
+  </main>
+  
+  <app-footer></app-footer>
+</div>

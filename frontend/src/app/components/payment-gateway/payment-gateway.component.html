@@ -1,0 +1,129 @@
+<div class="payment-gateway-overlay" *ngIf="isVisible" [@fadeIn]>
+  <div class="payment-gateway" [@slideInUp]>
+    <!-- Header -->
+    <div class="payment-header">
+      <h2>Secure Payment</h2>
+      <button class="close-btn" (click)="cancelPayment()" type="button">
+        <span>&times;</span>
+      </button>
+    </div>
+
+    <!-- Step 1: Payment Details -->
+    <div class="payment-content" *ngIf="step === 1">
+      <div class="payment-summary">
+        <h3>Payment Summary</h3>
+        <div class="summary-item">
+          <span>Amount:</span>
+          <strong>{{ paymentData.amount | currency }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Payment Method:</span>
+          <span>Credit/Debit Card</span>
+        </div>
+      </div>
+
+      <form [formGroup]="paymentForm" (ngSubmit)="processPayment()">
+        <div class="form-group">
+          <label for="cardNumber">Card Number</label>
+          <input
+            type="text"
+            id="cardNumber"
+            formControlName="cardNumber"
+            placeholder="1234 5678 9012 3456"
+            (input)="formatCardNumber($event)"
+            maxlength="19"
+          />
+          <div class="error" *ngIf="paymentForm.get('cardNumber')?.invalid && paymentForm.get('cardNumber')?.touched">
+            Please enter a valid 16-digit card number
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expiryDate">Expiry Date</label>
+            <input
+              type="text"
+              id="expiryDate"
+              formControlName="expiryDate"
+              placeholder="MM/YY"
+              (input)="formatExpiryDate($event)"
+              maxlength="5"
+            />
+          </div>
+          <div class="form-group">
+            <label for="cvv">CVV</label>
+            <input
+              type="text"
+              id="cvv"
+              formControlName="cvv"
+              placeholder="123"
+              maxlength="4"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cardholderName">Cardholder Name</label>
+          <input
+            type="text"
+            id="cardholderName"
+            formControlName="cardholderName"
+            placeholder="John Doe"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="john@example.com"
+          />
+        </div>
+
+        <div class="payment-actions">
+          <button type="button" class="btn-secondary" (click)="cancelPayment()">
+            Cancel
+          </button>
+          <button 
+            type="submit" 
+            class="btn-primary"
+            [disabled]="paymentForm.invalid || processing"
+          >
+            Pay {{ paymentData.amount | currency }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Step 2: Processing -->
+    <div class="payment-processing" *ngIf="step === 2" [@fadeIn]>
+      <div class="processing-animation">
+        <div class="spinner"></div>
+        <h3>Processing Payment...</h3>
+        <p>Please do not close this window</p>
+        <div class="progress-bar">
+          <div class="progress-fill" [@progressFill]></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Result -->
+    <div class="payment-result" *ngIf="step === 3" [@fadeIn]>
+      <div class="result-content" *ngIf="!processing">
+        <div class="success-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" fill="#4CAF50"/>
+          </svg>
+        </div>
+        <h3>Payment Successful!</h3>
+        <p>Your payment has been processed successfully.</p>
+        <p>Redirecting to dashboard...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+

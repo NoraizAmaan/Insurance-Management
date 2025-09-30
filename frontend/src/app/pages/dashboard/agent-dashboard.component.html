@@ -1,0 +1,20 @@
+<div class="container">
+  <h1>Agent Claims</h1>
+  <table>
+    <tr><th>ID</th><th>Policy</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+    <tr *ngFor="let c of claims">
+      <td>{{ c._id }}</td>
+      <td>{{ c.userPolicyId }}</td>
+      <td>{{ c.amountClaimed | currency }}</td>
+      <td>{{ c.status }}</td>
+      <td>
+        <button (click)="updateStatus(c._id, 'APPROVED')">Approve</button>
+        <button (click)="updateStatus(c._id, 'REJECTED')">Reject</button>
+      </td>
+    </tr>
+  </table>
+  <p class="msg" *ngIf="message">{{ message }}</p>
+</div>
+
+
+
