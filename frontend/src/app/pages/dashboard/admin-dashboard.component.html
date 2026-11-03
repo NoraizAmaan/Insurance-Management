@@ -91,27 +91,39 @@
 
   <section>
     <h2>Policies</h2>
-    <table>
-      <tr><th>Code</th><th>Title</th><th>Premium</th><th>Term</th></tr>
-      <tr *ngFor="let p of policies">
-        <td>{{ p.code }}</td>
-        <td>{{ p.title }}</td>
-        <td>{{ p.premium | currency }}</td>
-        <td>{{ p.termMonths }}</td>
-      </tr>
-    </table>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Title</th><th>Premium</th><th>Term</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of policies">
+            <td class="code-cell">{{ p.code }}</td>
+            <td class="title-cell">{{ p.title }}</td>
+            <td class="amount-cell">{{ p.premium | currency }}</td>
+            <td>{{ p.termMonths }} mos</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section>
     <h2>Recent Audit Logs</h2>
-    <table>
-      <tr><th>Action</th><th>Actor</th><th>Time</th></tr>
-      <tr *ngFor="let l of logs">
-        <td>{{ l.action }}</td>
-        <td>{{ l.actorId }}</td>
-        <td>{{ l.timestamp | date:'short' }}</td>
-      </tr>
-    </table>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Action</th><th>Actor</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let l of logs">
+            <td><span class="action-tag">{{ l.action }}</span></td>
+            <td class="actor-cell" [title]="l.actorId">{{ l.actorId }}</td>
+            <td class="time-cell">{{ l.timestamp | date:'short' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </div>
 

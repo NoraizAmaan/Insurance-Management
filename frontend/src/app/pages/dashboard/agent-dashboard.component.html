@@ -1,20 +1,39 @@
-<div class="container">
-  <h1>Agent Claims</h1>
-  <table>
-    <tr><th>ID</th><th>Policy</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
-    <tr *ngFor="let c of claims">
-      <td>{{ c._id }}</td>
-      <td>{{ c.userPolicyId }}</td>
-      <td>{{ c.amountClaimed | currency }}</td>
-      <td>{{ c.status }}</td>
-      <td>
-        <button (click)="updateStatus(c._id, 'APPROVED')">Approve</button>
-        <button (click)="updateStatus(c._id, 'REJECTED')">Reject</button>
-      </td>
-    </tr>
-  </table>
-  <p class="msg" *ngIf="message">{{ message }}</p>
+<div class="dashboard">
+  <div class="container">
+    <div class="card">
+      <div class="section-header">
+        <h1>Agent Claims</h1>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Policy</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of claims">
+              <td class="id-cell" [title]="c._id">{{ c._id }}</td>
+              <td>{{ c.userPolicyId?.policyProductId?.title || c.policyProductId?.title || c.userPolicyId || 'Policy' }}</td>
+              <td class="amount-cell">{{ c.amountClaimed | currency }}</td>
+              <td>
+                <span class="badge" [class.badge-approved]="c.status==='APPROVED'" [class.badge-rejected]="c.status==='REJECTED'" [class.badge-pending]="c.status==='PENDING'">
+                  {{ c.status }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                <button class="btn-approve" (click)="updateStatus(c._id, 'APPROVED')">Approve</button>
+                <button class="btn-reject" (click)="updateStatus(c._id, 'REJECTED')">Reject</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="msg" *ngIf="message">{{ message }}</p>
+    </div>
+  </div>
 </div>
-
-
-

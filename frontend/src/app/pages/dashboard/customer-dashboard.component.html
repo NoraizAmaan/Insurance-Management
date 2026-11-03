@@ -194,17 +194,19 @@
 
       <section class="card tables">
         <div class="section-header"><h2>My Claims</h2></div>
-        <table class="table">
-          <thead><tr><th>Policy</th><th>Status</th><th>Amount</th><th>Incident</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let c of claims">
-              <td>{{ c.userPolicyId }}</td>
-              <td><span class="badge" [class.badge-green]="c.status==='APPROVED'" [class.badge-red]="c.status==='REJECTED'">{{ c.status }}</span></td>
-              <td>{{ c.amountClaimed | currency }}</td>
-              <td>{{ c.incidentDate | date }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-container">
+          <table class="table">
+            <thead><tr><th>Policy</th><th>Status</th><th>Amount</th><th>Incident</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let c of claims">
+                <td>{{ c.userPolicyId?.policyProductId?.title || c.policyProductId?.title || 'Policy' }}</td>
+                <td><span class="badge" [class.badge-green]="c.status==='APPROVED'" [class.badge-red]="c.status==='REJECTED'">{{ c.status }}</span></td>
+                <td>{{ c.amountClaimed | currency }}</td>
+                <td>{{ c.incidentDate | date }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </main>
   </div>

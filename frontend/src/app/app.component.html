@@ -1,20 +1,72 @@
 
 
 <div class="app-container">
+  <!-- Mobile backdrop overlay (clicks close drawer) -->
+  <div class="nav-overlay" [class.open]="menuOpen" (click)="closeMenu()"></div>
+
+  <!-- Mobile Left Side Drawer -->
+  <aside class="mobile-drawer" [class.open]="menuOpen">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="brand-shield">
+          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" fill="#3b82f6"/>
+        </svg>
+        <span class="drawer-title">SecureGuard</span>
+      </div>
+      <button class="drawer-close" (click)="closeMenu()" aria-label="Close menu">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMenu()">Home</a>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
+      <a routerLink="/agent" routerLinkActive="active" (click)="closeMenu()">Agent</a>
+      <a routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">Admin</a>
+      
+      <div class="auth-section">
+        <ng-container *ngIf="(user$ | async) as user; else guest">
+          <span class="user-greeting">Hi, {{ user?.name }}</span>
+          <button class="logout-btn" (click)="logout()">Logout</button>
+        </ng-container>
+        <ng-template #guest>
+          <a routerLink="/login" routerLinkActive="active" (click)="closeMenu()">Login</a>
+          <a routerLink="/register" routerLinkActive="active" (click)="closeMenu()">Register</a>
+        </ng-template>
+      </div>
+    </div>
+  </aside>
+
   <nav class="nav">
-    <a routerLink="/" routerLinkActive="active">Home</a>
-    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
-    <a routerLink="/agent" routerLinkActive="active">Agent</a>
-    <a routerLink="/admin" routerLinkActive="active">Admin</a>
-    <span class="spacer"></span>
-    <ng-container *ngIf="(user$ | async) as user; else guest">
-      <span>Hi, {{ user?.name }}</span>
-      <button class="link" (click)="logout()">Logout</button>
-    </ng-container>
-    <ng-template #guest>
-      <a routerLink="/login">Login</a>
-      <a routerLink="/register">Register</a>
-    </ng-template>
+    <div class="nav-brand-container">
+      <a routerLink="/" class="nav-brand" (click)="closeMenu()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" class="nav-brand-icon">
+          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" fill="#3b82f6"/>
+        </svg>
+        <span class="nav-brand-text">SecureGuard</span>
+      </a>
+      <button class="menu-toggle" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen" aria-label="Toggle navigation">
+        <span class="bar" [class.open]="menuOpen"></span>
+        <span class="bar" [class.open]="menuOpen"></span>
+        <span class="bar" [class.open]="menuOpen"></span>
+      </button>
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/agent" routerLinkActive="active">Agent</a>
+      <a routerLink="/admin" routerLinkActive="active">Admin</a>
+      
+      <div class="auth-section">
+        <ng-container *ngIf="(user$ | async) as user; else guest">
+          <span class="user-greeting">Hi, {{ user?.name }}</span>
+          <button class="logout-btn" (click)="logout()">Logout</button>
+        </ng-container>
+        <ng-template #guest>
+          <a routerLink="/login" routerLinkActive="active">Login</a>
+          <a routerLink="/register" routerLinkActive="active">Register</a>
+        </ng-template>
+      </div>
+    </div>
   </nav>
   
   <main class="main-content">
@@ -22,4 +74,16 @@
   </main>
   
   <app-footer></app-footer>
+
+  <!-- Scroll to Top Circle Button -->
+  <button 
+    class="scroll-top-btn" 
+    [class.visible]="showScrollTop" 
+    (click)="scrollToTop()" 
+    aria-label="Scroll to top"
+    title="Scroll to top">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 4l-8 8h5v8h6v-8h5l-8-8z" fill="currentColor"/>
+    </svg>
+  </button>
 </div>
